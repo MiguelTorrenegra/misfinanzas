@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MisFinanzas">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>MisFinanzas</title>
+</head>
+<body>
+
+  <div class="ios-top"></div>
+
+  <div id="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">💰 MisFinanzas</div>
+      <div class="header-balance">
+        <div class="label">BALANCE</div>
+        <div class="amount" id="header-balance">$0</div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <div class="tab active" onclick="showTab('gastos')">📊 Gastos</div>
+      <div class="tab" onclick="showTab('metas')">🎯 Metas</div>
+    </nav>
+
+    <!-- Tab: Gastos -->
+    <div class="content" id="content-gastos">
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="s-label">Ingresos (30d)</div>
+          <div class="s-val green" id="sum-income">$0</div>
+        </div>
+        <div class="summary-card">
+          <div class="s-label">Gastos (30d)</div>
+          <div class="s-val red" id="sum-expense">$0</div>
+        </div>
+      </div>
+      <div class="section-head">
+        <div class="section-title">Movimientos</div>
+        <div class="period-badge">Últimos 30 días</div>
+      </div>
+      <div class="tx-list" id="tx-list">
+        <div class="empty-state">Sin movimientos aún.<br>Toca ＋ para agregar.</div>
+      </div>
+    </div>
+
+    <!-- Tab: Metas -->
+    <div class="content" id="content-metas" style="display:none;">
+      <div class="section-head">
+        <div class="section-title">Mis Metas</div>
+        <button class="btn-small outline" onclick="openGoalModal()">+ Nueva meta</button>
+      </div>
+      <div id="goals-list">
+        <div class="empty-state">Sin metas aún.<br>Crea tu primera meta de ahorro.</div>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <!-- FAB -->
+  <button class="fab" id="fab-btn" onclick="openTxModal()">＋</button>
+
+  <!-- Modal: Nuevo movimiento -->
+  <div class="modal-overlay" id="tx-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Nuevo movimiento</div>
+      <div class="type-toggle">
+        <button class="type-btn income active" id="btn-income" onclick="setTxType('income')">↑ Ingreso</button>
+        <button class="type-btn expense" id="btn-expense" onclick="setTxType('expense')">↓ Gasto</button>
+      </div>
+      <br>
+      <div class="form-group">
+        <label class="form-label">Razón / Descripción</label>
+        <input class="form-input" id="tx-reason" type="text" placeholder="Ej: Sueldo, Supermercado...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monto</label>
+        <input class="form-input" id="tx-amount" type="number" inputmode="decimal" placeholder="0.00">
+      </div>
+      <button class="btn-submit" onclick="saveTx()">Guardar</button>
+      <button class="btn-cancel" onclick="closeTxModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva meta -->
+  <div class="modal-overlay" id="goal-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Nueva meta</div>
+      <div class="form-group">
+        <label class="form-label">Nombre de la meta</label>
+        <input class="form-input" id="goal-name" type="text" placeholder="Ej: Viaje, iPhone...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monto objetivo</label>
+        <input class="form-input" id="goal-target" type="number" inputmode="decimal" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Foto de la meta (opcional)</label>
+        <div class="img-upload-area" id="img-area">
+          <span style="font-size:28px">📷</span>
+          <span>Toca para subir foto</span>
+          <input type="file" accept="image/*" onchange="handleImg(event)">
+          <img class="img-preview" id="img-preview" style="display:none">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="saveGoal()">Crear meta</button>
+      <button class="btn-cancel" onclick="closeGoalModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal: Mover dinero en meta -->
+  <div class="modal-overlay" id="goal-move-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="goal-move-title">Mover dinero</div>
+      <div class="type-toggle">
+        <button class="type-btn income active" id="btn-gmove-in" onclick="setGmoveType('in')">↑ Agregar</button>
+        <button class="type-btn expense" id="btn-gmove-out" onclick="setGmoveType('out')">↓ Retirar</button>
+      </div>
+      <br>
+      <div class="form-group">
+        <label class="form-label">Monto</label>
+        <input class="form-input" id="gmove-amount" type="number" inputmode="decimal" placeholder="0.00">
+      </div>
+      <button class="btn-submit" onclick="saveGmove()">Confirmar</button>
+      <button class="btn-cancel" onclick="closeGmoveModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/transactions.js"></script>
+  <script src="js/goals.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
